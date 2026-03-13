@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetStatX - Network Connection Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo-group">
+      <h1>Net<span>StatX</span></h1>
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Connected</span>
+      </div>
+    </div>
+    <span class="last-updated" id="lastUpdated">Waiting for data...</span>
+  </header>
+  <div class="summary-row">
+    <div class="card">
+      <div class="card-label">Total Connections</div>
+      <div class="card-value" id="totalConns">0</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Active Processes</div>
+      <div class="card-value" id="activeProcs">0</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Traffic</div>
+      <div class="card-value" id="totalTraffic">-</div>
+      <div class="card-sub" id="totalTrafficSub"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Current Rate</div>
+      <div class="card-value" id="currentRate">-</div>
+      <div class="card-sub" id="currentRateSub"></div>
+    </div>
+  </div>
+
+  <!-- Sparkline chart -->
+  <div class="chart-container">
+    <div class="chart-header">
+      <span class="chart-title">Bandwidth (60s)</span>
+      <div class="chart-legend">
+        <div class="chart-legend-item"><div class="chart-legend-dot rx"></div>RX</div>
+        <div class="chart-legend-item"><div class="chart-legend-dot tx"></div>TX</div>
+        <span class="chart-peak" id="chartPeak"></span>
+      </div>
+    </div>
+    <svg class="chart-svg" id="chartSvg" preserveAspectRatio="none"></svg>
+  </div>
+
+  <!-- Connection Map -->
+  <div class="map-container">
+    <div class="map-header">
+      <span class="map-title">Connection Map</span>
+      <span class="map-count" id="mapCount"></span>
+    </div>
+    <svg class="map-svg" id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="Filter by process, port, or address..." autocomplete="off" spellcheck="false" />
+    <select id="protoFilter">
+      <option value="">All Protocols</option>
+      <option value="TCP">TCP</option>
+      <option value="UDP">UDP</option>
+    </select>
+    <select id="stateFilter">
+      <option value="">All States</option>
+      <option value="ESTABLISHED">ESTABLISHED</option>
+      <option value="LISTEN">LISTEN</option>
+      <option value="CLOSE_WAIT">CLOSE_WAIT</option>
+      <option value="TIME_WAIT">TIME_WAIT</option>
+      <option value="SYN_SENT">SYN_SENT</option>
+      <option value="SYN_RECV">SYN_RECV</option>
+      <option value="FIN_WAIT1">FIN_WAIT1</option>
+      <option value="FIN_WAIT2">FIN_WAIT2</option>
+      <option value="LAST_ACK">LAST_ACK</option>
+      <option value="CLOSING">CLOSING</option>
+    </select>
+    <button class="btn-toggle" id="groupToggle">Group by Process</button>
+    <button class="btn-export" id="exportBtn">&#11123; Export CSV</button>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-process" data-key="name">Process <span class="sort-arrow"></span></th>
+            <th class="col-pid" data-key="pid">PID <span class="sort-arrow"></span></th>
+            <th class="col-proto" data-key="proto">Proto <span class="sort-arrow"></span></th>
+            <th class="col-local" data-key="local">Local Address <span class="sort-arrow"></span></th>
+            <th class="col-remote" data-key="remote">Remote Address <span class="sort-arrow"></span></th>
+            <th class="col-state" data-key="state">State <span class="sort-arrow"></span></th>
+            <th class="col-rx" data-key="rx">RX <span class="sort-arrow"></span></th>
+            <th class="col-tx" data-key="tx">TX <span class="sort-arrow"></span></th>
+            <th class="col-rxs" data-key="rx_rate">RX/s <span class="sort-arrow"></span></th>
+            <th class="col-txs" data-key="tx_rate">TX/s <span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="connBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">No connections found</div>
+    </div>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<script>window.NETSTATX_CONFIG = { authToken: "{{ auth_token | e }}" };</script>
+<script src="{{ url_for('static', filename='js/worldmap.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
